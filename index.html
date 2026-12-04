@@ -178,7 +178,8 @@ th{font-weight:400;text-align:center;white-space:nowrap;width:22mm}
 </div>
 
 <script>
-const VENUES=["熱舞大合旁","棒球草皮","芷韻風操","康輔風操","排球場","中正川堂","中正體育館舞台"];
+const VENUES=["熱舞大合旁","棒球草皮","芷韻風操","康輔風操","排球場","中正體育館"];
+const normV=a=>[...new Set((a||[]).map(v=>v==="中正體育館舞台"?"中正體育館":v).filter(v=>VENUES.includes(v)))];
 const PE_VENUES=["熱舞大合旁","棒球草皮","芷韻風操","康輔風操","排球場"]; // 這些場地要體育組蓋章,其他場地體育組格斜線劃掉
 const MAX=12, KEY="venueForm.v1";
 // 自動上傳到你的 Google 雲端(見 apps-script/Code.gs 與 README.md);留空則不上傳
@@ -190,6 +191,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth
 const defaults=()=>({club:"",pcls:"",pname:"",acls:"",aname:"",aphone:"",adate:today(),
   venues:[],vother:"",vclass:"",same:true,scls:"",sname:"",sphone:"",reason:"",members:"",total:"",slots:[{date:"",start:"16:00",end:"18:00"}]});
 let S=defaults();try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+S.venues=normV(S.venues);
 
 // ---------- panel ----------
 $("venues").innerHTML=VENUES.map(v=>`<label class="chip"><input type="checkbox" data-v="${v}"><span>${v}</span></label>`).join("");
@@ -386,6 +388,7 @@ function saveHistory(quiet){
 $("histSave").onclick=()=>saveHistory(false);
 $("histLoad").onclick=()=>{const h=allH()[+$("hist").value];if(!h)return;
   S=Object.assign(defaults(),JSON.parse(JSON.stringify(h.data)));
+  S.venues=normV(S.venues);
   S.adate=today();S.slots=S.slots.map(x=>({date:(x.date&&x.date>=today())?x.date:"",start:x.start,end:x.end}));
   load();save();toast("已載入,請確認日期與時間")};
 let armed={};
