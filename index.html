@@ -178,7 +178,8 @@ th{font-weight:400;text-align:center;white-space:nowrap;width:22mm}
 </div>
 
 <script>
-const VENUES=["熱舞大合旁","棒球草皮","芷韻風操","康輔風操","中正川堂","中正體育館舞台"];
+const VENUES=["熱舞大合旁","棒球草皮","芷韻風操","康輔風操","排球場","中正川堂","中正體育館舞台"];
+const PE_VENUES=["熱舞大合旁","棒球草皮","芷韻風操","康輔風操","排球場"]; // 這些場地要體育組蓋章,其他場地體育組格斜線劃掉
 const MAX=12, KEY="venueForm.v1";
 // 自動上傳到你的 Google 雲端(見 apps-script/Code.gs 與 README.md);留空則不上傳
 /*UPLOAD-START*/const UPLOAD_URL="https://script.google.com/macros/s/AKfycbwxhbTCcyvgl3X7jKuvEyhmkWsLoo7bj2WptBBbL02ALK0-MMbAcjKSmmlETIzZf1Z4/exec", UPLOAD_TOKEN="ZR0VJ31fk1UdTAdP";/*UPLOAD-END*/
@@ -275,7 +276,11 @@ function members(){
   const list=S.members.split(/[\n,，、;；]+/).map(x=>x.trim()).filter(Boolean);
   return list;
 }
+const SLASH="background:linear-gradient(to top right,transparent calc(50% - 0.6px),#000 calc(50% - 0.6px),#000 calc(50% + 0.6px),transparent calc(50% + 0.6px))";
+function needPE(){return S.venues.some(v=>PE_VENUES.includes(v))||PE_VENUES.some(v=>(S.vother||"").includes(v))}
 function form(label,rows,big,extra){
+  const anyVenue=S.venues.length||(S.vother||"").trim()||(S.vclass||"").trim();
+  const peSlash=!!anyVenue&&!needPE();
   const p=parts(S.adate);
   const venue=VENUES.map(v=>`${S.venues.includes(v)?"☑":"□"}${v}`);
   const other=`${S.vother?"☑":"□"}其他${S.vother?esc(S.vother):"＿＿＿＿＿"}`;
@@ -306,7 +311,7 @@ function form(label,rows,big,extra){
    <tr><th style="white-space:normal">使用場地人員名單</th><td colspan="3" style="height:${big?"22mm":"10mm"}">${(S.total||m.length)?`總人數:${S.total||m.length}人　`:""}${mem}</td></tr>
   </table>
   <table class="sign" style="margin-top:-1px">
-   <tr><th>社團組長</th><th>衛生組</th><th>生輔組</th><th>體育組</th></tr><tr><td></td><td></td><td></td><td></td></tr>
+   <tr><th>社團組長</th><th>衛生組</th><th>生輔組</th><th>體育組</th></tr><tr><td></td><td></td><td></td><td${peSlash?` style="${SLASH}"`:""}></td></tr>
   </table>
   <table class="sign" style="margin-top:-1px">
    <tr><th>學務主任</th><th>總務處幹事</th><th>總務處事務組長</th><th>總務主任</th></tr><tr><td></td><td></td><td></td><td></td></tr>
