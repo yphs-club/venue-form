@@ -178,7 +178,7 @@ th{font-weight:400;text-align:center;white-space:nowrap;width:22mm}
 </div>
 
 <script>
-const VENUES=["熱舞大合旁","棒球草皮","芷韻風操","康輔風操","排球場","中正體育館"];
+const VENUES=["熱舞大合旁","棒球草皮","芷韻風操","康輔風操","排球場","管樂教室","中正體育館"];
 const normV=a=>[...new Set((a||[]).map(v=>v==="中正體育館舞台"?"中正體育館":v).filter(v=>VENUES.includes(v)))];
 const PE_VENUES=["熱舞大合旁","棒球草皮","芷韻風操","康輔風操","排球場"]; // 這些場地要體育組蓋章,其他場地體育組格斜線劃掉
 const MAX=12, KEY="venueForm.v1";
