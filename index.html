@@ -222,6 +222,9 @@ $("addSlot").onclick=()=>{if(S.slots.length>=MAX)return;const l=S.slots[S.slots.
 function toast(t){let e=$("toast");if(!e){e=document.createElement("div");e.id="toast";e.className="noprint";e.style.cssText="position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:8px;font:14px system-ui,sans-serif;z-index:50;max-width:90vw;text-align:center";document.body.appendChild(e)}e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",6000)}
 $("reset").onclick=()=>twice("reset","要清空目前表單?",()=>{try{localStorage.removeItem(KEY)}catch(e){}S=defaults();load();render()});
 
+// 段考前不能社練的日期(含頭尾);之後有新的時程在這裡增加
+const BLOCKED=[{from:"2027-01-11",to:"2027-01-19",label:"段考前不能社練"}];
+const blockedOf=d=>d&&BLOCKED.find(b=>d>=b.from&&d<=b.to);
 // ---------- quick weekly generator ----------
 const QG_ORDER=[1,2,3,4,5,6,0];
 $("qgDays").innerHTML=QG_ORDER.map(d=>`<div class="qgrow"><label class="chip"><input type="checkbox" data-wd="${d}"><span>週${WD[d]}</span></label><input type="time" data-qs="${d}" value="17:00" aria-label="週${WD[d]}開始"><input type="time" data-qe="${d}" value="19:00" aria-label="週${WD[d]}結束"></div>`).join("");
@@ -231,16 +234,18 @@ $("qgApply").onclick=()=>{
   if(!start){toast("請先選「從哪一天開始」");return}
   if(!sel.length){toast("請至少勾選一個星期");return}
   const want=Math.max(1,Math.min(MAX,+$("qgCount").value||1));
-  const out=[];const d0=start.split("-").map(Number);
+  const out=[];let skipped=0;const d0=start.split("-").map(Number);
   for(let i=0;i<500&&out.length<want;i++){
     const dt=new Date(d0[0],d0[1]-1,d0[2]+i),wd=dt.getDay();
     if(sel.includes(wd)){
-      out.push({date:dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0"),
+      const iso=dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0");
+      if(blockedOf(iso)){skipped++;continue}
+      out.push({date:iso,
         start:document.querySelector(`[data-qs="${wd}"]`).value||"17:00",end:document.querySelector(`[data-qe="${wd}"]`).value||"19:00"});
     }
   }
   const has=S.slots.some(s=>s.date);
-  const apply=()=>{S.slots=out;renderSlots();save();toast("已產生 "+out.length+" 筆時段")};
+  const apply=()=>{S.slots=out;renderSlots();save();toast("已產生 "+out.length+" 筆時段"+(skipped?`(已自動跳過 ${skipped} 天:段考前不能社練)`:""))};
   if(has)twice("qg","會取代目前已填的時段",apply);else apply();
 };
 
@@ -253,6 +258,8 @@ function renderWarn(){
   const nd=S.slots.filter(s=>!s.date).length;
   if(nd)w.push(`有 ${nd} 筆時段尚未選日期`);
   if(S.slots.some(s=>s.start&&s.end&&s.end<=s.start))w.push("有時段的結束時間不晚於開始時間");
+  const bl=S.slots.filter(x=>blockedOf(x.date));
+  if(bl.length){const b=blockedOf(bl[0].date);w.push(`有 ${bl.length} 筆時段落在 ${+b.from.slice(5,7)}/${+b.from.slice(8)}~${+b.to.slice(5,7)}/${+b.to.slice(8)}(${b.label}),請改期`)}
   const over=S.slots.filter(s=>s.end&&s.end>"18:00").length;
   if(over)w.push(`有 ${over} 筆時段超過 18:00,需要督導教師簽名`);
   const dates=S.slots.map(s=>s.date).filter(Boolean).sort();
