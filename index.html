@@ -364,7 +364,7 @@ async function unlock(code){
 }
 function renderHist(){
   const L=allH();
-  $("hist").innerHTML=L.length?L.map((h,i)=>`<option value="${i}">${h.ro?"【公開】":""}${esc(histLabel(h))}</option>`).join(""):'<option value="">(尚無紀錄)</option>';
+  $("hist").innerHTML=L.length?L.map((h,i)=>`<option value="${i}">${h.cloud?"【雲端】":h.ro?"【公開】":""}${esc(histLabel(h))}</option>`).join(""):'<option value="">(尚無紀錄)</option>';
 }
 let col=null;
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -386,13 +386,22 @@ $("histLoad").onclick=()=>{const h=allH()[+$("hist").value];if(!h)return;
 let armed={};
 function twice(key,msg,fn){if(armed[key]){clearTimeout(armed[key]);armed[key]=0;fn();return}toast(msg+"(再按一次確認)");armed[key]=setTimeout(()=>armed[key]=0,5000)}
 $("histDel").onclick=()=>{const r=allH()[+$("hist").value];if(!r)return;
-  if(r.ro){toast("【公開】的紀錄不能在這裡刪除,請洽管理員");return}
+  if(r.ro){toast("雲端/公開的紀錄不能在這裡刪除,請洽管理員");return}
   twice("del","要刪除這筆紀錄?",()=>{
     if(col&&r.id){Promise.resolve(col.doc(r.id).delete()).then(()=>toast("已刪除")).catch(e=>toast("刪除失敗:"+(e&&e.message||e)))}
     else{const k=H.indexOf(r);if(k>=0){H.splice(k,1);histSave();renderHist()}}})};
-if(PUB_ENC){$("unlockBox").style.display="block";
+async function cloudFind(code){
+  const r=await fetch(UPLOAD_URL+"?action=venueList&code="+code);const j=await r.json();
+  if(!j.ok)throw new Error(j.error||"查詢失敗");let n=0;
+  (j.items||[]).forEach(it=>{if(!UNLOCKED.some(u=>u.id===it.id)){UNLOCKED.push({at:it.at,id:it.id,data:it.data,ro:true,cloud:true});n++}});
+  return n;
+}
+if(PUB_ENC||UPLOAD_URL){$("unlockBox").style.display="block";
   const go=async()=>{const c=$("code").value.trim();if(!/^\d{3}$/.test(c)){toast("請輸入 3 位數字");return}
-    try{const n=await unlock(c);renderHist();toast(n?"找到 "+n+" 筆符合的公開紀錄":"沒有符合的紀錄")}catch(e){toast("驗證失敗:"+(e&&e.message||e))}};
+    try{let n=0,err="";
+      if(PUB_ENC)n+=await unlock(c);
+      if(UPLOAD_URL){try{n+=await cloudFind(c)}catch(e){err="(雲端查詢失敗:"+(e&&e.message||e)+")"}}
+      renderHist();toast(n?"找到 "+n+" 筆符合的紀錄":"沒有符合的紀錄"+err)}catch(e){toast("驗證失敗:"+(e&&e.message||e))}};
   $("unlockBtn").onclick=go;$("code").addEventListener("keydown",e=>{if(e.key==="Enter")go()})}
 renderHist();
 async function initShared(){
@@ -465,6 +474,8 @@ $("pdf").onclick=async()=>{
         .then(j=>{const ok=j&&j.ok;so.textContent=ok?"✔ 已同步到管理員雲端:"+(j.name||name):"✖ 同步失敗:"+((j&&j.error)||"未知原因");toast(ok?"已同步存到管理員的雲端":"同步到管理員雲端失敗")})
         .catch(e=>{so.textContent="✖ 同步失敗(連線問題):"+(e&&e.message||e)+"。PDF 已下載到你的裝置,請稍後再試或洽管理員。";toast("無法同步到管理員雲端")});
     }
+    if(UPLOAD_URL){const js=JSON.stringify(S);let hh=5381;for(let i=0;i<js.length;i++)hh=((hh*33)^js.charCodeAt(i))>>>0;
+      fetch(UPLOAD_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:UPLOAD_TOKEN,action:"saveVenue",id:hh.toString(36),data:S})}).then(r=>r.json()).then(j=>{if(!(j&&j.ok))$("syncOut").textContent+="(申請資料未存到雲端查詢:"+((j&&j.error)||"未知原因")+")"}).catch(()=>{})}
     toast("PDF 已產生:"+name);
   }catch(e){toast("產生 PDF 失敗:"+(e&&e.message||e)+"。請檢查網路後再試一次。")}
   btn.disabled=false;btn.textContent=t;
