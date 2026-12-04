@@ -285,7 +285,8 @@ function members(){
   const list=S.members.split(/[\n,，、;；]+/).map(x=>x.trim()).filter(Boolean);
   return list;
 }
-const SLASH="background:linear-gradient(to top right,transparent calc(50% - 0.6px),#000 calc(50% - 0.6px),#000 calc(50% + 0.6px),transparent calc(50% + 0.6px))";
+const SLASH="position:relative";
+const SLASHSVG='<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;left:0;top:0;width:100%;height:100%"><line x1="0" y1="0" x2="100" y2="100" stroke="#000" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>';
 function needPE(){return S.venues.some(v=>PE_VENUES.includes(v))||PE_VENUES.some(v=>(S.vother||"").includes(v))}
 function form(label,rows,big,extra){
   const anyVenue=S.venues.length||(S.vother||"").trim()||(S.vclass||"").trim();
@@ -320,7 +321,7 @@ function form(label,rows,big,extra){
    <tr><th style="white-space:normal">使用場地人員名單</th><td colspan="3" style="height:${big?"22mm":"10mm"}">${(S.total||m.length)?`總人數:${S.total||m.length}人　`:""}${mem}</td></tr>
   </table>
   <table class="sign" style="margin-top:-1px">
-   <tr><th>社團組長</th><th>衛生組</th><th>生輔組</th><th>體育組</th></tr><tr><td></td><td></td><td></td><td${peSlash?` style="${SLASH}"`:""}></td></tr>
+   <tr><th>社團組長</th><th>衛生組</th><th>生輔組</th><th>體育組</th></tr><tr><td></td><td></td><td></td><td${peSlash?` style="${SLASH}"`:""}>${peSlash?SLASHSVG:""}</td></tr>
   </table>
   <table class="sign" style="margin-top:-1px">
    <tr><th>學務主任</th><th>總務處幹事</th><th>總務處事務組長</th><th>總務主任</th></tr><tr><td></td><td></td><td></td><td></td></tr>
