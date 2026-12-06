@@ -148,10 +148,10 @@ th{font-weight:400;text-align:center;white-space:nowrap;width:22mm}
       <label>從哪一天開始<input type="date" id="qgStart"></label>
       <p class="hint" style="margin-top:8px">勾選每週要借的星期,並設定各自的時間:</p>
       <div id="qgDays"></div>
-      <label>共幾筆(最多 12)<input type="number" id="qgCount" min="1" max="12" value="8"></label>
+      <label>共幾筆(最多 15)<input type="number" id="qgCount" min="1" max="15" value="8"></label>
       <button class="btn block" id="qgApply" style="margin-top:8px">套用(會取代目前的時段)</button>
     </details>
-    <p class="hint">3 筆以內:A4 一頁(上下兩聯)。4~12 筆:A4 兩頁(社團活動組聯、總務處聯各一頁)。</p>
+    <p class="hint">3 筆以內:A4 一頁(上下兩聯)。4~15 筆:A4 兩頁(社團活動組聯、總務處聯各一頁)。</p>
   </section>
 
   <section class="card">
@@ -181,7 +181,7 @@ th{font-weight:400;text-align:center;white-space:nowrap;width:22mm}
 const VENUES=["熱舞大合旁","棒球草皮","芷韻風操","康輔風操","排球場","管樂教室","中正體育館"];
 const normV=a=>[...new Set((a||[]).map(v=>v==="中正體育館舞台"?"中正體育館":v).filter(v=>VENUES.includes(v)))];
 const PE_VENUES=["熱舞大合旁","棒球草皮","芷韻風操","康輔風操","排球場"]; // 這些場地要體育組蓋章,其他場地體育組格斜線劃掉
-const MAX=12, KEY="venueForm.v1";
+const MAX=15, KEY="venueForm.v1";
 // 自動上傳到你的 Google 雲端(見 apps-script/Code.gs 與 README.md);留空則不上傳
 /*UPLOAD-START*/const UPLOAD_URL="https://script.google.com/macros/s/AKfycbwxhbTCcyvgl3X7jKuvEyhmkWsLoo7bj2WptBBbL02ALK0-MMbAcjKSmmlETIzZf1Z4/exec", UPLOAD_TOKEN="ZR0VJ31fk1UdTAdP";/*UPLOAD-END*/
 const $=id=>document.getElementById(id);
