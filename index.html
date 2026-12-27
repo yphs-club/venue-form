@@ -224,7 +224,7 @@ function toast(t){let e=$("toast");if(!e){e=document.createElement("div");e.id="
 $("reset").onclick=()=>twice("reset","要清空目前表單?",()=>{try{localStorage.removeItem(KEY)}catch(e){}S=defaults();load();render()});
 
 // 段考前不能社練的日期(含頭尾);之後有新的時程在這裡增加
-const BLOCKED=[{from:"2027-01-11",to:"2027-01-19",label:"段考前不能社練"}];
+const BLOCKED=[{from:"2027-01-11",to:"2027-01-18",label:"段考前不能借用"},{from:"2027-01-22",to:"2027-01-24",label:"學測"},{from:"2027-02-04",to:"2027-02-10",label:"過年春節"}];
 const blockedOf=d=>d&&BLOCKED.find(b=>d>=b.from&&d<=b.to);
 // ---------- quick weekly generator ----------
 const QG_ORDER=[1,2,3,4,5,6,0];
@@ -246,7 +246,7 @@ $("qgApply").onclick=()=>{
     }
   }
   const has=S.slots.some(s=>s.date);
-  const apply=()=>{S.slots=out;renderSlots();save();toast("已產生 "+out.length+" 筆時段"+(skipped?`(已自動跳過 ${skipped} 天:段考前不能社練)`:""))};
+  const apply=()=>{S.slots=out;renderSlots();save();toast("已產生 "+out.length+" 筆時段"+(skipped?`(已自動跳過 ${skipped} 天:段考前、學測或春節等不能借用的日期)`:""))};
   if(has)twice("qg","會取代目前已填的時段",apply);else apply();
 };
 
@@ -259,8 +259,8 @@ function renderWarn(){
   const nd=S.slots.filter(s=>!s.date).length;
   if(nd)w.push(`有 ${nd} 筆時段尚未選日期`);
   if(S.slots.some(s=>s.start&&s.end&&s.end<=s.start))w.push("有時段的結束時間不晚於開始時間");
-  const bl=S.slots.filter(x=>blockedOf(x.date));
-  if(bl.length){const b=blockedOf(bl[0].date);w.push(`有 ${bl.length} 筆時段落在 ${+b.from.slice(5,7)}/${+b.from.slice(8)}~${+b.to.slice(5,7)}/${+b.to.slice(8)}(${b.label}),請改期`)}
+  BLOCKED.forEach(b=>{const n=S.slots.filter(x=>x.date>=b.from&&x.date<=b.to).length;
+    if(n)w.push(`有 ${n} 筆時段落在 ${+b.from.slice(5,7)}/${+b.from.slice(8)}~${+b.to.slice(5,7)}/${+b.to.slice(8)}(${b.label}),請改期`)});
   const over=S.slots.filter(s=>s.end&&s.end>"18:00").length;
   if(over)w.push(`有 ${over} 筆時段超過 18:00,需要督導教師簽名`);
   const dates=S.slots.map(s=>s.date).filter(Boolean).sort();
