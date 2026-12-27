@@ -164,6 +164,7 @@ const blankS=()=>({appId:newId(),scope:"校內",adate:todayISO(),unit:"",aname:"
 let S=blankS();
 try{Object.assign(S,JSON.parse(localStorage.getItem(AKEY)||"{}"))}catch(e){}
 if(!S.appId)S.appId=newId();
+S.adate=todayISO(); // 申請日期一律預設為開啟表單當天
 const textIds=["adate","unit","aname","place","desc","fee","sd","st","ed","et","scls","sname","sphone","stitle","tname","tphone","lname","lrole","lphone","inn","out","members"];
 const ymd=d=>d.split("-").map(Number);
 const roc=d=>{const [y,m,dd]=ymd(d);return {y:y-1911,m,d:dd,w:WD[new Date(y,m-1,dd).getDay()]}};

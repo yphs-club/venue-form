@@ -192,6 +192,7 @@ const defaults=()=>({club:"",pcls:"",pname:"",acls:"",aname:"",aphone:"",adate:t
   venues:[],vother:"",vclass:"",same:true,scls:"",sname:"",sphone:"",reason:"",members:"",total:"",slots:[{date:"",start:"16:00",end:"18:00"}]});
 let S=defaults();try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 S.venues=normV(S.venues);
+S.adate=today(); // 申請日期一律預設為開啟表單當天
 
 // ---------- panel ----------
 $("venues").innerHTML=VENUES.map(v=>`<label class="chip"><input type="checkbox" data-v="${v}"><span>${v}</span></label>`).join("");
