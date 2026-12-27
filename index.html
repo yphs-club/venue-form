@@ -307,8 +307,8 @@ function form(label,rows,big,extra){
   const peSlash=!!anyVenue&&!needPE();
   const p=parts(S.adate);
   const venue=VENUES.map(v=>`${S.venues.includes(v)?"☑":"□"}${v}`);
-  const other=`${S.vother?"☑":"□"}其他${S.vother?esc(S.vother):"＿＿＿＿＿"}`;
-  const room=`${S.vclass?"☑":"□"}借用${S.vclass?esc(S.vclass):"＿＿＿"}班級教室`;
+  const other=`${S.vother?"☑":"□"}其他<span class="sig" style="min-width:24mm;text-align:center;padding:0 1mm">${esc(S.vother)}</span>`;
+  const room=`${S.vclass?"☑":"□"}借用<span class="sig" style="min-width:12mm;text-align:center;padding:0 1mm">${esc(S.vclass)}</span>班級教室`;
   const sanit=S.same?`${esc(S.acls)} 姓名:${esc(S.aname)}　手機號碼:${esc(S.aphone)}`:
     `${esc(S.scls)} 姓名:${esc(S.sname)}　手機號碼:${esc(S.sphone)}`;
   const slots=Array.from({length:rows},(_,i)=>S.slots[i]);
@@ -319,7 +319,7 @@ function form(label,rows,big,extra){
       <div style="margin-top:2mm">${over?"☑":"□"}練習超過18:00　　督導教師簽名：<span class="sig" style="width:46mm"></span></div>
       <div style="font-size:.9em">(如督導教師臨時無法督導僅練到18:00)</div>`;
   }else{
-    time=slots.map((s,i)=>`<span class="slotline">${slotLine(i,s)}${i==0?`　${over?"☑":"□"}練習超過18:00`:""}${(i==1||(rows==1&&i==0))?"　督導教師簽名：<span class=\"sig\" style=\"width:34mm\"></span>":""}</span>`).join("")+`<span class="slotline" style="font-size:.9em">(如督導教師臨時無法督導僅練到18:00)</span>`;
+    time=slots.map((s,i)=>`<span class="slotline">${slotLine(i,s)}${i==0?`　${over?"☑":"□"}練習超過18:00`:""}${(i==1||(rows==1&&i==0))?"　督導教師簽名：<span class=\"sig\" style=\"width:"+(rows==1?"22mm":"34mm")+"\"></span>":""}</span>`).join("")+`<span class="slotline" style="font-size:.9em">(如督導教師臨時無法督導僅練到18:00)</span>`;
   }
   const m=members();
   const mem=m.length?m.map((x,i)=>`(${i+1})${esc(x)}`).join("；"):"(1)　　　；(2)　　　；(3)";
