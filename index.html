@@ -203,7 +203,13 @@ function load(){
   $("sameAsApplicant").checked=S.same; $("sanBox").style.display=S.same?"none":"block";
   renderSlots();
 }
+function sortSlots(){ // 依日期、開始時間由早到晚;還沒選日期的排最後(排序穩定)
+  S.slots=S.slots.map((x,i)=>[x,i]).sort((a,b)=>{const A=a[0],B=b[0];
+    if(!A.date!==!B.date)return A.date?-1:1;
+    return (A.date||"").localeCompare(B.date||"")||(A.start||"").localeCompare(B.start||"")||a[1]-b[1]}).map(p=>p[0]);
+}
 function renderSlots(){
+  sortSlots();
   $("slots").innerHTML=S.slots.map((s,i)=>`<div class="slot"><span>${i+1}</span>
     <input type="date" data-i="${i}" data-k="date" value="${s.date}" aria-label="第${i+1}筆日期">
     <input type="time" data-i="${i}" data-k="start" value="${s.start}" aria-label="第${i+1}筆開始時間">
@@ -218,6 +224,7 @@ document.querySelectorAll("[data-v]").forEach(c=>c.addEventListener("change",()=
   S.venues=[...document.querySelectorAll("[data-v]")].filter(x=>x.checked).map(x=>x.dataset.v);save()}));
 $("sameAsApplicant").addEventListener("change",e=>{S.same=e.target.checked;$("sanBox").style.display=S.same?"none":"block";save()});
 $("slots").addEventListener("input",e=>{const t=e.target;if(t.dataset.k){S.slots[+t.dataset.i][t.dataset.k]=t.value;save()}});
+$("slots").addEventListener("change",e=>{const t=e.target;if(t.dataset.k==="date"||t.dataset.k==="start"){renderSlots();save()}});
 $("slots").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(b){S.slots.splice(+b.dataset.del,1);if(!S.slots.length)S.slots.push({date:"",start:"16:00",end:"18:00"});renderSlots();save()}});
 $("addSlot").onclick=()=>{if(S.slots.length>=MAX)return;const l=S.slots[S.slots.length-1]||{};S.slots.push({date:"",start:l.start||"16:00",end:l.end||"18:00"});renderSlots();save()};
 function toast(t){let e=$("toast");if(!e){e=document.createElement("div");e.id="toast";e.className="noprint";e.style.cssText="position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:8px;font:14px system-ui,sans-serif;z-index:50;max-width:90vw;text-align:center";document.body.appendChild(e)}e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",6000)}
@@ -474,6 +481,7 @@ function showImages(imgs){
 $("pdf").onclick=async()=>{
   const btn=$("pdf"),t=btn.textContent;btn.disabled=true;btn.textContent="產生中…";
   try{
+    renderSlots();save();
     saveHistory(true);
     const {blob,imgs}=await makePdf(),name=pdfName();
     let saved=false,inRuntime=!!(window.claude&&claude.use);
